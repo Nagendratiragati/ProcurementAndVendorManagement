@@ -1,0 +1,170 @@
+
+PROCUREMENT & VENDOR MANAGEMENT SYSTEM
+ 
+1.	Project overview
+The Procurement and Vendor Management System is a Salesforce-based application intended to organize procurement activities in a college or similar organization. Different departments may request computers, furniture, equipment and other resources. Handling requests, approvals, vendor communication, quotation evaluation and agreements manually can become slow and difficult to track.
+The system provides a structured process in which an HOD raises a Purchase Request, the request is reviewed by the Principal and Finance, the Vendor Management Team requests quotations from relevant vendor groups, vendors submit quotations, and an agreement is created for the selected quotation.
+Platform positioning: This is a custom procurement application built on the Salesforce Platform. 
+2.	End-to-end workflow
+1.	Purchase request: HOD creates a Purchase Request with department, category, item, quantity, estimated cost and purpose.
+2.	Principal decision: Principal reviews the request and updates its Status to approve or reject it.
+3.	Finance decision: Finance checks budget availability and updates Finance Status and Approved Budget by Finance Team.
+4.	Vendor request: Vendor Management creates a Vendor_Request linked to the Purchase Request and selects a Vendor Group.
+5.	Vendor-group notification: Vendor Group Notification flow sends the relevant notification based on Computer Vendors or Furniture Vendors.
+6.	Quotation submission: Vendors submit Quotation records linked to Vendor_Request, including quoted amount, delivery days, warranty and remarks.
+7.	Quotation review: Vendor Management reviews the submitted quotation and records its decision and remarks.
+8.	Quotation processing: The Quotation Request Processing flow handles submitted, approved and rejected outcomes. Approval creates an Agreement; other outcomes trigger notifications.
+9.	Agreement review: The selected vendor reviews the Agreement and records acceptance or rejection through the agreement process configured in the application.
+
+3.	Curriculum module mapping
+
+Curriculum module / topic	Project mapping
+Introduction; User Management, Org Setup	Salesforce org setup and configuration of internal and vendor users.
+Standard & Custom Objects	Four custom objects: Purchase Request, Vendor_Request, Quotation and Agreement; custom fields and lookup relationships.
+Validations, Formula Fields, Public Groups, Queues, etc.	Public Groups for vendor grouping. 
+Salesforce Flow Basics; Record-Triggered Flows; Flow Elements & Actions	Five active record-triggered flows automate vendor-group notifications, finance notifications, Principal decision notifications and quotation processing.
+UI Customization; Home Page / Object Layout and Custom App Development	Page-layout configuration is available.
+Salesforce Data Relationship	Lookup chain: Purchase Request  Vendor_Request  Quotation  Agreement. Quotation and Agreement also reference User.
+Data Security; Org Wide Defaults; Role Hierarchy, Sharing Settings; Roles, Profiles, Permission Sets	Five custom profiles and object-level permissions are evidenced.
+Record Types, Page Layout	Page layouts
+User License Types	Salesforce Platform licenses for Finance, Principal, Vendor Mngmt and Vendor profiles; HOD Profile uses Salesforce license.
+ 
+
+4.	Profiles created
+Five custom profiles are documented. The following summarizes custom-object permissions visible in the profile screenshots; it is not a complete inventory of every Salesforce permission.
+
+Profile	User license	Visible custom-object permissions
+HOD Profile	Salesforce	Purchase Requests: Read, Create, Edit, Delete, View All Records, Modify All Records, View All Fields. 
+Vendor Requests: Read.
+Finance Profile	Salesforce Platform	Purchase Requests: Read and Edit only.
+Principal Profile	Salesforce Platform	Purchase Requests: Read, Edit, View All Records. Vendor Requests: Read, View All Records.
+Vendor Mngmt Profile	Salesforce Platform	Agreement: Read, Create, Edit. 
+Purchase Requests: Read, View All Records.
+ Quotations: Read, Edit. Vendor Requests: Read, Create, Edit, View All Records.
+Vendor Profile	Salesforce Platform	No custom-object permissions were checked
+
+
+5.	Users created
+
+Exact Salesforce user name	Role indicated by the name
+HOD, CSE	Head of Department
+Manager, Vendor	Vendor Management
+Principal, College	Principal
+Computers, HP	Computer vendor
+Furnitures, Royal Oak	Furniture vendor
+Furnitures, SRM	Furniture vendor
+
+6.	Custom objects and fields
+Field inventory transcribed from the latest object-field screenshots. Standard audit and ownership fields are included where visible; labels and spelling follow the screenshots.
+Purchase Request
+
+Field	Type
+Approved Budget by Finance Team	Currency (15,2)
+Budget	Currency (18,0)
+ 
+
+Field	Type
+Category	Picklist
+Department	Picklist
+Estimated Cost	Currency (15,2)
+Finance Status	Picklist
+Item Name	Text (30)
+Purchase Request ID	Auto Number
+Purchase Request Name	Text (80)
+Purpose	Long Text Area (32768)
+Quantity	Number (18,0)
+Status	Picklist
+Created By	Lookup (User)
+Currency	Picklist
+Last Modified By	Lookup (User)
+Owner	Lookup (User/Group)
+Vendor_Request
+
+Field	Type
+Description	Text Area (255)
+Purchase Request	Lookup (Purchase Request)
+Status	Picklist
+Time Span	Number (18,0)
+Vendor Group	Picklist
+Vendor Request ID	Auto Number
+Vendor Request Name	Text (80)
+Created By	Lookup (User)
+Currency	Picklist
+Last Modified By	Lookup (User)
+Owner	Lookup (User/Group)
+Quotation
+
+Field	Type
+Delivery Days	Number (3,0)
+Quotation Name	Text (80)
+Quotation Number	Auto Number; External ID
+Quoted Amount	Currency (18,0)
+Status by the Vendor Team	Picklist
+Vendor Remarks	Text (255)
+Vendor Team Remarks	Text Area (255)
+Vendor_Request	Lookup (Vendor_Request)
+Vendor_User	Lookup (User)
+Warranty	Text (50)
+Created By	Lookup (User)
+ 
+
+Field	Type
+Currency	Picklist
+Last Modified By	Lookup (User)
+Owner	Lookup (User/Group)
+Agreement
+
+Field	Type
+Agreement Name	Text (80)
+Agreement_Date	Date/Time
+Agreement_id	Auto Number; External ID
+Agreement_Status	Picklist
+Quotation	Lookup (Quotation)
+Vendor_User	Lookup (User)
+Created By	Lookup (User)
+Currency	Picklist
+Last Modified By	Lookup (User)
+Owner	Lookup (User/Group)
+7.	Implemented flows
+Five active record-triggered flows were visible in the Salesforce Flow screenshots.
+
+Flow name	Trigger object / event	Visible paths / actions
+Vendor Group Notification - V1	Vendor_Request created	Computer Vendors  Notify Computer Vendors; Furniture Vendors 
+Notify Furniture Vendors; default  end.
+Quotation request processing - V1	Quotation created or updated	Quotation Submitted  Notify Mngmt Team; Quotation Approved 
+Create Agreement; Quotation Rejected  Notify Vendor; default  end.
+Principal Decision Flow - V1	Purchase Request updated	Approved  Notify HOD + Vendor Management Team; Rejected 
+Notify HOD; default  end.
+Notify Finance Team - V2	Purchase Request created or updated	Notify Finance Team action; two entry conditions visible.
+Finance Decision Notification - V1	Purchase Request updated	Finance Approved  Notify Principal; Finance Rejected  Notify HOD; default  end.
+.
+
+8.	Testing approach and results
+Scenario	How to test	Expected outcome / evidence
+Purchase request	Log in as HOD; create a Purchase Request with department, category, item, quantity, cost and purpose.	Record saves with auto-generated ID. Capture record and any validation response.
+Principal decision	Log in as Principal; update request Status to approved or rejected.	Status changes; corresponding Principal Decision Flow branch sends configured notification. Capture record/email.
+Finance notification/decision	Create or update a Purchase Request to meet Finance flow entry conditions; log in as Finance and update Finance Status and approved budget.	Finance notification is received; approval notifies Principal and rejection notifies HOD. Capture field values and emails.
+ 
+
+Scenario	How to test	Expected outcome / evidence
+Vendor request notification	As Vendor Management, create Vendor_Request linked to Purchase Request; select Computer Vendors or Furniture Vendors.	Matching vendor-group notification branch runs. Capture flow/debug evidence and recipient email.
+Quotation submission	As vendor, create Quotation linked to Vendor_Request with amount, delivery days and remarks.	Quotation is saved and submission branch notifies management. Capture record and email.
+Quotation decision	As Vendor Management, update quotation to approved or rejected.	Approved branch creates Agreement; rejected branch notifies vendor. Capture related record or email.
+Agreement review	Open Agreement as selected vendor and test configured acceptance/rejection interaction.	Agreement status reflects vendor action if that interaction is implemented. Capture before/after records.
+How to report actual results: For each scenario, record test data, user/profile, steps, expected result, actual result, Pass/Fail and screenshot/email evidence. Until this evidence is captured, the table above is a test plan with expected outcomes—not proof that every test has passed.
+9.	Conclusion
+The Procurement and Vendor Management System demonstrates how Salesforce can be customized to support a procurement lifecycle in a college organization. Custom objects represent purchase requests, vendor requests, quotations and agreements; lookup relationships connect the records; custom profiles provide role-oriented object access; and
+record-triggered flows automate key notifications and quotation-related processing.
+10.	Screenshots
+1.	Vendor Group Notification
+ 
+2.	Quotation request processing
+ 
+3.	Principal Decision Flow
+ 
+4.	Notify Finance Team
+ 
+5.	Finance Decision Notification
+ 
+
+
